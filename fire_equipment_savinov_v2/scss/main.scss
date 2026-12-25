@@ -1,0 +1,11 @@
+// Главный файл сборки Sass (SCSS) по методологии БЭМ — v2.0
+@use "abstracts/variables";
+@use "base/themes";
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: variables.$font-sans; background: var(--bg); color: var(--text); line-height: 1.45; min-height: 100vh; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { background: none; border: none; cursor: pointer; }
+table { width: 100%; border-collapse: collapse; }
+.mono { font-family: variables.$font-mono; }
+.tabular { font-variant-numeric: tabular-nums; }

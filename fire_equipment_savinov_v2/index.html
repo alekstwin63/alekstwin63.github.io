@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Огнещит-Поставка — PBR 3D-каталог пожарного оборудования</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <header class="header">
+    <div class="header__inner">
+      <div class="header__brand">
+        <div class="header__logo" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L4 5.5V11.2C4 16.4 7.4 21.1 12 22.5C16.6 21.1 20 16.4 20 11.2V5.5L12 2Z" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M9 12.5L11.2 14.7L15.5 9.8" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="header__title">Огнещит-Поставка</div>
+          <div class="header__sub">Противопожарное оборудование · 3D PBR</div>
+        </div>
+      </div>
+
+      <nav class="header__nav">
+        <button class="btn btn--secondary btn--active" data-mode="catalog" type="button">Каталог</button>
+        <button class="btn btn--secondary" data-mode="favorites" type="button">Избранное (<span id="favCount">0</span>)</button>
+        <button class="btn btn--secondary" data-mode="compare" type="button">Сравнение (<span id="cmpCount">0</span>)</button>
+        <button class="btn btn--secondary" data-mode="admin" type="button">Админ-панель</button>
+      </nav>
+
+      <div class="header__actions">
+        <button class="btn btn--secondary btn--icon" id="btnTheme" type="button" title="Сменить тему">◐</button>
+        <button class="btn btn--primary btn--sm" id="btnCart" type="button">Корзина (<span id="cartCount">0</span>)</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main" id="appRoot"></main>
+
+  <!-- 3D PBR Viewer Modal -->
+  <div class="modal" id="viewerModal" role="dialog" aria-modal="true">
+    <div class="modal__dialog">
+      <div class="modal__head">
+        <h2 class="modal__title" id="viewerTitle">3D-осмотр оборудования</h2>
+        <button class="btn btn--ghost btn--sm" type="button" data-close="viewerModal">✕</button>
+      </div>
+      <div class="modal__body">
+        <div class="viewer3d">
+          <div class="viewer3d__box" id="viewerBox">
+            <canvas class="viewer3d__canvas" id="viewerCanvas"></canvas>
+            <div class="viewer3d__bar">
+              <button class="btn btn--secondary btn--sm" id="btnSpin" type="button">Автоповорот</button>
+              <button class="btn btn--secondary btn--sm" id="btnWire" type="button">Сетка</button>
+              <button class="btn btn--secondary btn--sm" id="btnLight" type="button">Свет: Студия</button>
+              <button class="btn btn--secondary btn--sm" id="btnShot" type="button">Скриншот PNG</button>
+              <button class="btn btn--secondary btn--sm" id="btnResetCam" type="button">Сброс</button>
+            </div>
+          </div>
+          <div class="viewer3d__specs" id="viewerSpecs"></div>
+        </div>
+      </div>
+      <div class="modal__foot">
+        <button class="btn btn--secondary" type="button" data-close="viewerModal">Закрыть</button>
+        <button class="btn btn--primary" type="button" id="viewerAddCart">Добавить в корзину</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cart Modal -->
+  <div class="modal" id="cartModal" role="dialog" aria-modal="true">
+    <div class="modal__dialog" style="max-width:680px">
+      <div class="modal__head">
+        <h2 class="modal__title">Корзина и оформление заказа</h2>
+        <button class="btn btn--ghost btn--sm" type="button" data-close="cartModal">✕</button>
+      </div>
+      <div class="modal__body" id="cartBody"></div>
+    </div>
+  </div>
+
+  <!-- Product Modal (Admin CRUD) -->
+  <div class="modal" id="productModal" role="dialog" aria-modal="true">
+    <div class="modal__dialog" style="max-width:580px">
+      <div class="modal__head">
+        <h2 class="modal__title" id="productModalTitle">Новый товар</h2>
+        <button class="btn btn--ghost btn--sm" type="button" data-close="productModal">✕</button>
+      </div>
+      <form id="productForm">
+        <div class="modal__body">
+          <input type="hidden" id="pId">
+          <div class="form">
+            <div class="form__field form__field--full">
+              <label class="form__label" for="pName">Название товара *</label>
+              <input class="form__input" id="pName" required placeholder="Огнетушитель порошковый ОП-5">
+            </div>
+            <div class="form__field">
+              <label class="form__label" for="pCat">Категория *</label>
+              <select class="form__select" id="pCat">
+                <option value="Огнетушители">Огнетушители</option>
+                <option value="Извещатели">Извещатели</option>
+                <option value="Пожарные шкафы">Пожарные шкафы</option>
+                <option value="Автоматика">Автоматика</option>
+                <option value="Оповещение">Оповещение</option>
+              </select>
+            </div>
+            <div class="form__field">
+              <label class="form__label" for="pModel">3D-модель (Three.js)</label>
+              <select class="form__select" id="pModel">
+                <option value="extinguisher">Огнетушитель (Lathe + шланг + манометр)</option>
+                <option value="detector">Извещатель ИП-212 (с LED-индикатором)</option>
+                <option value="cabinet">Шкаф ШПК-310 (стекло + рукав внутри)</option>
+                <option value="panel">Прибор ППКОП (LCD-экран + кнопки)</option>
+                <option value="siren">Оповещатель (строб-купол + решётка)</option>
+                <option value="sprinkler">Спринклер (латунь + колба 68 °C)</option>
+                <option value="shield">Щит пожарный (инвентарь внутри)</option>
+              </select>
+            </div>
+            <div class="form__field"><label class="form__label" for="pPrice">Цена, ₽ *</label><input class="form__input" id="pPrice" type="number" min="1" required></div>
+            <div class="form__field"><label class="form__label" for="pStock">Остаток, шт. *</label><input class="form__input" id="pStock" type="number" min="0" required></div>
+            <div class="form__field"><label class="form__label" for="pSku">Артикул</label><input class="form__input" id="pSku" placeholder="OGN-109"></div>
+            <div class="form__field"><label class="form__label" for="pColor">Цвет корпуса</label><input class="form__input" id="pColor" type="color" value="#c8282b" style="height:38px;padding:3px"></div>
+            <div class="form__field"><label class="form__label" for="pCert">Стандарт / ГОСТ</label><input class="form__input" id="pCert" placeholder="ГОСТ Р 51057"></div>
+            <div class="form__field"><label class="form__label" for="pWeight">Масса</label><input class="form__input" id="pWeight" placeholder="7.2 кг"></div>
+            <div class="form__field form__field--full"><label class="form__label" for="pDesc">Описание</label><textarea class="form__textarea" id="pDesc"></textarea></div>
+          </div>
+        </div>
+        <div class="modal__foot">
+          <button class="btn btn--secondary" type="button" data-close="productModal">Отмена</button>
+          <button class="btn btn--primary" type="submit">Сохранить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap"></div>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

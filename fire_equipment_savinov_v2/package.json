@@ -1,0 +1,12 @@
+{
+  "name": "fire-equipment-store-savinov-v2",
+  "version": "2.0.0",
+  "description": "Веб-каталог пожарного оборудования ООО «Огнещит-Поставка» с PBR 3D-моделями (Three.js), сравнением, избранным и админ-панелью",
+  "scripts": {
+    "sass:build": "sass scss/main.scss css/style.css --no-source-map",
+    "sass:watch": "sass --watch scss/main.scss:css/style.css"
+  },
+  "devDependencies": {
+    "sass": "^1.79.0"
+  }
+}
