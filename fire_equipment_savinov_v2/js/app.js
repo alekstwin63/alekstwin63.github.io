@@ -1,9 +1,6 @@
-import * as THREE from "three";
-import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { createFireModel, createStudioLights } from "./models3d.js";
-
-const DB_KEY = "ogneshit_v2_db";
-const THEME_KEY = "ogneshit_v2_theme";
+const DB_KEY = "ogneshit_v3_db";
+const THEME_KEY = "ogneshit_v3_theme";
+const FALLBACK_IMG = "images/op5.jpg";
 const ORDER_STATUS = {
   new: { label: "Новый", cls: "danger" },
   confirmed: { label: "Подтверждён", cls: "info" },
@@ -15,14 +12,14 @@ const ORDER_STATUS = {
 function seedDB() {
   return {
     products: [
-      { id: "p-1", sku: "OGN-101", name: "Огнетушитель порошковый ОП-5", category: "Огнетушители", price: 1490, stock: 42, model: "extinguisher", color: "#c8282b", cert: "ГОСТ Р 51057", weight: "7.2 кг", desc: "Универсальный закачной для классов A, B, C, E до 1000 В." },
-      { id: "p-2", sku: "OGN-102", name: "Огнетушитель углекислотный ОУ-3", category: "Огнетушители", price: 2850, stock: 19, model: "extinguisher", color: "#8f1d21", cert: "ГОСТ Р 51057", weight: "9.8 кг", desc: "Чистое тушение для серверных, архивов и электрощитовых." },
-      { id: "p-3", sku: "OGN-201", name: "Извещатель дымовой ИП-212", category: "Извещатели", price: 420, stock: 180, model: "detector", color: "#eef2f6", cert: "ГОСТ Р 53325", weight: "0.18 кг", desc: "Оптико-электронный датчик дыма с LED-индикацией." },
-      { id: "p-4", sku: "OGN-301", name: "Шкаф пожарный ШПК-310", category: "Пожарные шкафы", price: 6900, stock: 14, model: "cabinet", color: "#c8282b", cert: "ГОСТ Р 51844", weight: "16.5 кг", desc: "Стальной шкаф со стеклом под рукав 51 мм и два ОП-5." },
-      { id: "p-5", sku: "OGN-401", name: "Прибор ППКОП «Сигнал-8»", category: "Автоматика", price: 11400, stock: 8, model: "panel", color: "#cbd5e1", cert: "ГОСТ Р 53325", weight: "2.4 кг", desc: "8 шлейфов сигнализации, АКБ 12 В, ЖК-индикация." },
-      { id: "p-6", sku: "OGN-501", name: "Оповещатель «Маяк-12-С»", category: "Оповещение", price: 790, stock: 64, model: "siren", color: "#1e293b", cert: "ГОСТ Р 53325", weight: "0.32 кг", desc: "Свето-звуковой 105 дБ, строб-вспышка, IP54." },
-      { id: "p-7", sku: "OGN-402", name: "Спринклер водяной СВН-12", category: "Автоматика", price: 610, stock: 95, model: "sprinkler", color: "#d4a843", cert: "ГОСТ Р 51043", weight: "0.14 кг", desc: "Латунный корпус, стеклянная колба 68 °C." },
-      { id: "p-8", sku: "OGN-601", name: "Щит пожарный закрытый ЩП-З", category: "Пожарные шкафы", price: 5400, stock: 11, model: "shield", color: "#b91c1c", cert: "ППР РФ", weight: "22 кг", desc: "Комплектация: лом, багор, лопата, конусное ведро." }
+      { id: "p-1", sku: "OGN-101", name: "Огнетушитель порошковый ОП-5", category: "Огнетушители", price: 1490, stock: 42, image: "images/op5.jpg", cert: "ГОСТ Р 51057", weight: "7.2 кг", desc: "Универсальный закачной для классов A, B, C, E до 1000 В." },
+      { id: "p-2", sku: "OGN-102", name: "Огнетушитель углекислотный ОУ-3", category: "Огнетушители", price: 2850, stock: 19, image: "images/ou3.jpg", cert: "ГОСТ Р 51057", weight: "9.8 кг", desc: "Чистое тушение для серверных, архивов и электрощитовых." },
+      { id: "p-3", sku: "OGN-201", name: "Извещатель дымовой ИП-212", category: "Извещатели", price: 420, stock: 180, image: "images/ip212.jpg", cert: "ГОСТ Р 53325", weight: "0.18 кг", desc: "Оптико-электронный датчик дыма с LED-индикацией." },
+      { id: "p-4", sku: "OGN-301", name: "Шкаф пожарный ШПК-310", category: "Пожарные шкафы", price: 6900, stock: 14, image: "images/shpk310.jpg", cert: "ГОСТ Р 51844", weight: "16.5 кг", desc: "Стальной шкаф со стеклом под рукав 51 мм и два ОП-5." },
+      { id: "p-5", sku: "OGN-401", name: "Прибор ППКОП «Сигнал-8»", category: "Автоматика", price: 11400, stock: 8, image: "images/signal8.jpg", cert: "ГОСТ Р 53325", weight: "2.4 кг", desc: "8 шлейфов сигнализации, АКБ 12 В, ЖК-индикация." },
+      { id: "p-6", sku: "OGN-501", name: "Оповещатель «Маяк-12-С»", category: "Оповещение", price: 790, stock: 64, image: "images/mayak12.jpg", cert: "ГОСТ Р 53325", weight: "0.32 кг", desc: "Свето-звуковой 105 дБ, строб-вспышка, IP54." },
+      { id: "p-7", sku: "OGN-402", name: "Спринклер водяной СВН-12", category: "Автоматика", price: 610, stock: 95, image: "images/svn12.jpg", cert: "ГОСТ Р 51043", weight: "0.14 кг", desc: "Латунный корпус, стеклянная колба 68 °C." },
+      { id: "p-8", sku: "OGN-601", name: "Щит пожарный закрытый ЩП-З", category: "Пожарные шкафы", price: 5400, stock: 11, image: "images/shchpz.jpg", cert: "ППР РФ", weight: "22 кг", desc: "Комплектация: лом, багор, лопата, топор и конусное ведро." }
     ],
     orders: [
       { id: "ORD-2026-014", date: new Date(Date.now() - 3600000 * 2).toISOString(), customer: "ООО «СеверЛогистик»", phone: "+7 (916) 512-40-18", delivery: "Курьер", total: 14900, status: "confirmed", items: [{ name: "ОП-5", qty: 10, price: 1490 }] },
@@ -35,10 +32,17 @@ function seedDB() {
 }
 
 let db = null;
-const ui = { mode: "catalog", adminTab: "products", search: "", category: "all", sort: "default", inStock: false, promo: "", viewerProduct: null, viewerWire: false, viewerSpin: true, viewerLight: "studio" };
-const cardLoops = [];
+const ui = { mode: "catalog", adminTab: "products", search: "", category: "all", sort: "default", inStock: false, promo: "", viewerProduct: null };
 
-function loadDB() { try { const r = localStorage.getItem(DB_KEY); db = r ? JSON.parse(r) : seedDB(); if (!r) saveDB(); } catch { db = seedDB(); } }
+function loadDB() {
+  try {
+    const r = localStorage.getItem(DB_KEY);
+    db = r ? JSON.parse(r) : seedDB();
+    if (!r) saveDB();
+  } catch {
+    db = seedDB();
+  }
+}
 const saveDB = () => { try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch {} };
 const esc = (v) => String(v ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 const fmtRub = (n) => Number(n || 0).toLocaleString("ru-RU") + " ₽";
@@ -46,92 +50,17 @@ const fmtDate = (iso) => new Date(iso).toLocaleString("ru-RU", { day:"2-digit", 
 const toast = (m) => { const el = document.createElement("div"); el.className = "toast"; el.textContent = m; document.getElementById("toastWrap").appendChild(el); setTimeout(() => el.remove(), 3000); };
 const openModal = (id) => document.getElementById(id).classList.add("modal--open");
 const closeModal = (id) => document.getElementById(id).classList.remove("modal--open");
-
-function disposeCardRenderers() {
-  while (cardLoops.length) {
-    const item = cardLoops.pop();
-    cancelAnimationFrame(item.raf);
-    item.renderer.dispose();
-  }
-}
-
-function mountCard3D(canvas, product) {
-  const w = canvas.clientWidth || 300, h = canvas.clientHeight || 225;
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  renderer.setSize(w, h, false);
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.08;
-
-  const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(36, w / h, 0.1, 50);
-  camera.position.set(0, 0.65, 4.3);
-  createStudioLights(scene, "studio");
-
-  const model = createFireModel(product.model, product.color, false);
-  scene.add(model);
-
-  const entry = { renderer, raf: 0, hover: false };
-  canvas.parentElement.addEventListener("pointerenter", () => (entry.hover = true));
-  canvas.parentElement.addEventListener("pointerleave", () => (entry.hover = false));
-
-  let angle = 0.55;
-  const loop = () => {
-    angle += entry.hover ? 0.025 : 0.005;
-    model.rotation.y = angle;
-    renderer.render(scene, camera);
-    entry.raf = requestAnimationFrame(loop);
-  };
-  loop();
-  cardLoops.push(entry);
-}
-
-// Modal Viewer (Three.js + OrbitControls)
-let viewer = null;
-function initViewer() {
-  const canvas = document.getElementById("viewerCanvas");
-  const box = document.getElementById("viewerBox");
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.1;
-
-  const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(36, 1.3, 0.1, 50);
-  camera.position.set(2.2, 1.6, 3.8);
-  const controls = new OrbitControls(camera, renderer.domElement);
-  controls.enableDamping = true;
-  controls.autoRotate = true;
-  controls.autoRotateSpeed = 2.0;
-
-  createStudioLights(scene, "studio");
-  const grid = new THREE.GridHelper(6, 12, 0x64748b, 0x94a3b8);
-  grid.position.y = -1.12;
-  grid.material.opacity = 0.25; grid.material.transparent = true;
-  scene.add(grid);
-
-  viewer = { renderer, scene, camera, controls, box, model: null };
-  const animate = () => {
-    requestAnimationFrame(animate);
-    if (!document.getElementById("viewerModal").classList.contains("modal--open")) return;
-    controls.autoRotate = ui.viewerSpin;
-    controls.update();
-    if (viewer.model) {
-      const t = performance.now() * 0.004;
-      viewer.model.traverse((o) => { if (o.userData.pulse && o.material) o.material.emissiveIntensity = 0.8 + Math.sin(t) * 0.6; });
-    }
-    renderer.render(scene, camera);
-  };
-  animate();
-}
+const imgSrc = (p) => (p && p.image ? p.image : FALLBACK_IMG);
 
 function openViewer(productId) {
   const p = db.products.find((x) => x.id === productId);
   if (!p) return;
-  if (!viewer) initViewer();
   ui.viewerProduct = p;
-  ui.viewerWire = false;
   document.getElementById("viewerTitle").textContent = p.name;
+  const img = document.getElementById("viewerImg");
+  img.src = imgSrc(p);
+  img.alt = p.name;
+  img.onerror = () => { img.onerror = null; img.src = FALLBACK_IMG; };
   document.getElementById("viewerSpecs").innerHTML = `
     <span class="badge badge--info" style="align-self:flex-start">${esc(p.category)}</span>
     <p style="font-size:0.86rem;color:var(--text-2)">${esc(p.desc)}</p>
@@ -140,20 +69,8 @@ function openViewer(productId) {
     <div class="viewer3d__row"><span>Масса</span><strong>${esc(p.weight || "—")}</strong></div>
     <div class="viewer3d__row"><span>Остаток</span><span class="badge ${p.stock > 0 ? "badge--ok" : "badge--danger"}">${p.stock > 0 ? p.stock + " шт." : "Нет в наличии"}</span></div>
     <div style="font-size:1.45rem;font-weight:700;margin-top:0.25rem" class="tabular">${fmtRub(p.price)}</div>
-    <div style="font-size:0.74rem;color:var(--muted)">ЛКМ — вращение 360°, колёсико — зум, ПКМ — сдвиг.</div>
   `;
-  if (viewer.model) viewer.scene.remove(viewer.model);
-  viewer.model = createFireModel(p.model, p.color, ui.viewerWire);
-  viewer.scene.add(viewer.model);
   openModal("viewerModal");
-  setTimeout(() => {
-    const w = viewer.box.clientWidth || 500, h = viewer.box.clientHeight || 420;
-    viewer.renderer.setSize(w, h, false);
-    viewer.camera.aspect = w / h;
-    viewer.camera.updateProjectionMatrix();
-    viewer.camera.position.set(2.2, 1.5, 3.8);
-    viewer.controls.reset();
-  }, 40);
 }
 
 // ---------- Views ----------
@@ -165,7 +82,6 @@ function updateBadges() {
 }
 
 function render() {
-  disposeCardRenderers();
   updateBadges();
   const root = document.getElementById("appRoot");
   if (ui.mode === "admin") return renderAdmin(root);
@@ -181,7 +97,7 @@ function renderCatalog(root, favOnly) {
     .filter((p) => !favOnly || db.favorites.includes(p.id))
     .filter((p) => ui.category === "all" || p.category === ui.category)
     .filter((p) => !ui.inStock || p.stock > 0)
-    .filter((p) => !q || [p.name, p.sku, p.category, p.desc].join(" ").toLowerCase().includes(q))
+    .filter((p) => !q || [p.name, p.sku, p.category, p.cert, p.desc].join(" ").toLowerCase().includes(q))
     .sort((a, b) => ui.sort === "price-asc" ? a.price - b.price : ui.sort === "price-desc" ? b.price - a.price : 0);
 
   const totalStock = db.products.reduce((s, p) => s + Number(p.stock || 0), 0);
@@ -190,8 +106,8 @@ function renderCatalog(root, favOnly) {
     ${!favOnly ? `
     <section class="hero">
       <div>
-        <h1 class="hero__title">Оборудование для пожарных систем в 3D</h1>
-        <p class="hero__sub">Сертифицированные огнетушители, датчики АПС, шкафы и автоматика. Осматривайте каждую модель в PBR 3D, сравнивайте характеристики и оформляйте заказ за минуту.</p>
+        <h1 class="hero__title">Оборудование для пожарных систем</h1>
+        <p class="hero__sub">Сертифицированные огнетушители, датчики АПС, шкафы и автоматика. Сравнивайте характеристики, добавляйте в избранное и оформляйте заказ за минуту.</p>
       </div>
       <div class="hero__stats">
         <div><div class="hero__stat-val">${db.products.length}</div><div class="hero__stat-lbl">Позиций</div></div>
@@ -225,13 +141,13 @@ function renderCatalog(root, favOnly) {
         const isCmp = db.compare.includes(p.id);
         return `
         <article class="product-card">
-          <div class="product-card__stage" data-view-3d="${esc(p.id)}">
-            <span class="product-card__badge">3D PBR</span>
+          <div class="product-card__stage" data-view-item="${esc(p.id)}">
+            <span class="product-card__badge">${esc(p.cert || "ГОСТ Р")}</span>
             <div class="product-card__top-actions">
               <button class="product-card__icon-btn ${isFav ? "product-card__icon-btn--on" : ""}" data-fav="${esc(p.id)}" title="В избранное" type="button">${isFav ? "♥" : "♡"}</button>
               <button class="product-card__icon-btn ${isCmp ? "product-card__icon-btn--on" : ""}" data-cmp="${esc(p.id)}" title="Сравнить" type="button">⇄</button>
             </div>
-            <canvas class="product-card__canvas" data-card-cv="${esc(p.id)}"></canvas>
+            <img class="product-card__img" src="${esc(imgSrc(p))}" alt="${esc(p.name)}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'">
           </div>
           <div class="product-card__body">
             <div class="product-card__cat">${esc(p.category)} · ${esc(p.sku)}</div>
@@ -243,18 +159,13 @@ function renderCatalog(root, favOnly) {
             </div>
           </div>
           <div class="product-card__foot">
-            <button class="btn btn--secondary btn--sm" style="flex:1" data-view-3d="${esc(p.id)}" type="button">3D-осмотр</button>
+            <button class="btn btn--secondary btn--sm" style="flex:1" data-view-item="${esc(p.id)}" type="button">Подробнее</button>
             <button class="btn btn--primary btn--sm" style="flex:1" data-add-cart="${esc(p.id)}" type="button" ${p.stock <= 0 ? "disabled" : ""}>В корзину</button>
           </div>
         </article>`;
       }).join("") : `<div style="grid-column:1/-1;text-align:center;padding:3rem;color:var(--muted)">Товары не найдены.</div>`}
     </div>
   `;
-
-  root.querySelectorAll("[data-card-cv]").forEach((cv) => {
-    const p = db.products.find((x) => x.id === cv.dataset.cardCv);
-    if (p) mountCard3D(cv, p);
-  });
 }
 
 function renderCompare(root) {
@@ -273,7 +184,10 @@ function renderCompare(root) {
       <div class="table-wrap">
         <table class="table">
           <thead><tr><th>Параметр</th>${items.map((p) => `<th>${esc(p.name)}</th>`).join("")}</tr></thead>
-          <tbody>${rows.map(([lbl, fn]) => `<tr><td><strong>${lbl}</strong></td>${items.map((p) => `<td>${esc(fn(p))}</td>`).join("")}</tr>`).join("")}</tbody>
+          <tbody>
+            <tr><td><strong>Фото</strong></td>${items.map((p) => `<td><img class="admin-thumb" style="width:96px;height:72px" src="${esc(imgSrc(p))}" alt="${esc(p.name)}"></td>`).join("")}</tr>
+            ${rows.map(([lbl, fn]) => `<tr><td><strong>${lbl}</strong></td>${items.map((p) => `<td>${esc(fn(p))}</td>`).join("")}</tr>`).join("")}
+          </tbody>
         </table>
       </div>
     </div>
@@ -330,12 +244,12 @@ function renderAdmin(root) {
       <div class="table-wrap">
         ${ui.adminTab === "products" ? `
           <table class="table">
-            <thead><tr><th>Артикул</th><th>Товар</th><th>Категория</th><th>3D</th><th>Цена</th><th>Остаток</th><th></th></tr></thead>
+            <thead><tr><th>Фото</th><th>Артикул</th><th>Товар</th><th>Категория</th><th>Цена</th><th>Остаток</th><th></th></tr></thead>
             <tbody>${db.products.map((p) => `<tr>
+              <td><img class="admin-thumb" src="${esc(imgSrc(p))}" alt="${esc(p.name)}" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'"></td>
               <td class="mono">${esc(p.sku)}</td>
               <td><strong>${esc(p.name)}</strong></td>
               <td>${esc(p.category)}</td>
-              <td><span class="badge badge--info">${esc(p.model)}</span></td>
               <td class="tabular">${fmtRub(p.price)}</td>
               <td class="tabular">
                 <button class="btn btn--secondary btn--sm" data-stk="${esc(p.id)}|-1" type="button">−</button>
@@ -343,7 +257,7 @@ function renderAdmin(root) {
                 <button class="btn btn--secondary btn--sm" data-stk="${esc(p.id)}|1" type="button">+</button>
               </td>
               <td style="white-space:nowrap">
-                <button class="btn btn--secondary btn--sm" data-view-3d="${esc(p.id)}" type="button">3D</button>
+                <button class="btn btn--secondary btn--sm" data-view-item="${esc(p.id)}" type="button">Вид</button>
                 <button class="btn btn--secondary btn--sm" data-edit-prod="${esc(p.id)}" type="button">Изм.</button>
                 <button class="btn btn--danger btn--sm" data-del-prod="${esc(p.id)}" type="button">Уд.</button>
               </td>
@@ -418,10 +332,8 @@ function openProductModal(p = null) {
   document.getElementById("productForm").reset();
   document.getElementById("pId").value = p ? p.id : "";
   if (p) {
-    ["pName","pCat","pModel","pPrice","pStock","pSku","pColor","pCert","pWeight","pDesc"].forEach((k) => {
-      const map = { pName:"name", pCat:"category", pModel:"model", pPrice:"price", pStock:"stock", pSku:"sku", pColor:"color", pCert:"cert", pWeight:"weight", pDesc:"desc" };
-      document.getElementById(k).value = p[map[k]] ?? "";
-    });
+    const map = { pName:"name", pCat:"category", pSku:"sku", pImage:"image", pPrice:"price", pStock:"stock", pCert:"cert", pWeight:"weight", pDesc:"desc" };
+    Object.entries(map).forEach(([id, key]) => { document.getElementById(id).value = p[key] ?? ""; });
   }
   openModal("productModal");
 }
@@ -435,32 +347,6 @@ document.getElementById("btnTheme").addEventListener("click", () => {
 });
 document.getElementById("btnCart").addEventListener("click", openCart);
 document.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", () => closeModal(b.dataset.close)));
-
-document.getElementById("btnSpin").addEventListener("click", () => { ui.viewerSpin = !ui.viewerSpin; toast(ui.viewerSpin ? "Автоповорот включён" : "Автоповорот выключен"); });
-document.getElementById("btnWire").addEventListener("click", () => {
-  if (!viewer || !ui.viewerProduct) return;
-  ui.viewerWire = !ui.viewerWire;
-  viewer.scene.remove(viewer.model);
-  viewer.model = createFireModel(ui.viewerProduct.model, ui.viewerProduct.color, ui.viewerWire);
-  viewer.scene.add(viewer.model);
-});
-document.getElementById("btnLight").addEventListener("click", (e) => {
-  if (!viewer) return;
-  const order = ["studio", "warm", "cool"];
-  const labels = { studio: "Студия", warm: "Тёплый", cool: "Холодный" };
-  ui.viewerLight = order[(order.indexOf(ui.viewerLight) + 1) % order.length];
-  createStudioLights(viewer.scene, ui.viewerLight);
-  e.target.textContent = "Свет: " + labels[ui.viewerLight];
-});
-document.getElementById("btnShot").addEventListener("click", () => {
-  if (!viewer) return;
-  viewer.renderer.render(viewer.scene, viewer.camera);
-  const a = document.createElement("a");
-  a.href = viewer.renderer.domElement.toDataURL("image/png");
-  a.download = (ui.viewerProduct?.sku || "model") + "_3d.png";
-  a.click();
-});
-document.getElementById("btnResetCam").addEventListener("click", () => { if (viewer) { viewer.camera.position.set(2.2, 1.5, 3.8); viewer.controls.reset(); } });
 document.getElementById("viewerAddCart").addEventListener("click", () => { if (ui.viewerProduct) addToCart(ui.viewerProduct.id); closeModal("viewerModal"); });
 
 document.addEventListener("click", (e) => {
@@ -480,7 +366,7 @@ document.addEventListener("click", (e) => {
     else db.compare.push(id);
     saveDB(); return render();
   }
-  const v3 = e.target.closest("[data-view-3d]"); if (v3) return openViewer(v3.dataset.view3d);
+  const vi = e.target.closest("[data-view-item]"); if (vi) return openViewer(vi.dataset.viewItem);
   const ac = e.target.closest("[data-add-cart]"); if (ac) return addToCart(ac.dataset.addCart);
   const cat = e.target.closest("[data-cat]"); if (cat) { ui.category = cat.dataset.cat; return render(); }
   const at = e.target.closest("[data-admin-tab]"); if (at) { ui.adminTab = at.dataset.adminTab; return render(); }
@@ -502,8 +388,8 @@ document.addEventListener("click", (e) => {
   if (e.target.id === "btnApplyPromo") { ui.promo = document.getElementById("promoInput").value.trim(); openCart(); }
   if (e.target.id === "btnResetDb" && confirm("Сбросить базу?")) { db = seedDB(); saveDB(); render(); toast("База сброшена."); }
   if (e.target.id === "btnExportCsv") {
-    const rows = [["SKU","Название","Категория","3D","Цена","Остаток"].join(";"), ...db.products.map(p => [p.sku,p.name,p.category,p.model,p.price,p.stock].join(";"))];
-    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\uFEFF" + rows.join("\n")], { type: "text/csv;charset=utf-8" })); a.download = "ogneshit_v2.csv"; a.click();
+    const rows = [["SKU","Название","Категория","ГОСТ","Цена","Остаток","Фото"].join(";"), ...db.products.map(p => [p.sku,p.name,p.category,p.cert || "",p.price,p.stock,imgSrc(p)].join(";"))];
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\uFEFF" + rows.join("\n")], { type: "text/csv;charset=utf-8" })); a.download = "ogneshit_catalog.csv"; a.click();
     toast("CSV выгружен.");
   }
 });
@@ -536,11 +422,10 @@ document.addEventListener("submit", (e) => {
     const payload = {
       name: document.getElementById("pName").value.trim(),
       category: document.getElementById("pCat").value,
-      model: document.getElementById("pModel").value,
+      sku: document.getElementById("pSku").value.trim() || "OGN-" + Math.floor(200 + Math.random() * 799),
+      image: document.getElementById("pImage").value.trim() || FALLBACK_IMG,
       price: Number(document.getElementById("pPrice").value) || 0,
       stock: Number(document.getElementById("pStock").value) || 0,
-      sku: document.getElementById("pSku").value.trim() || "OGN-" + Math.floor(200 + Math.random() * 799),
-      color: document.getElementById("pColor").value,
       cert: document.getElementById("pCert").value.trim() || "ГОСТ Р",
       weight: document.getElementById("pWeight").value.trim() || "—",
       desc: document.getElementById("pDesc").value.trim()
